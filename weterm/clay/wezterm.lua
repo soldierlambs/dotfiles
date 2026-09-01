@@ -186,21 +186,21 @@ config.keys = {
 	------------------------------------------------------
 
 	{
-		key = "T",
-		mods = "SHIFT|ALT",
+		key = "t",
+		mods = "ALT",
 		action = act.EmitEvent("toggle-window-decoration"),
 	},
 
     {
         key = "PageUp",
-        mods = "CTRL|ALT",
+        mods = "ALT",
         action = act.ActivateTabRelative(1),  -- Move to the next tab
     },
 
 
     {
         key = "PageDown",
-        mods = "CTRL|ALT",
+        mods = "ALT",
         action = act.ActivateTabRelative(-1), -- Move to the previous tab
     },
 
@@ -227,7 +227,7 @@ config.keys = {
     },
 
     {
-        key = "N",
+        key = "n",
         mods = "ALT",
         action = act.SpawnTab("CurrentPaneDomain"),
     },
@@ -237,7 +237,7 @@ config.keys = {
 	------------------------------------------------------
 
 	{
-		key = "O",
+		key = "o",
 		mods = "ALT",
 		action = wezterm.action_callback(function(window)
 			local overrides = window:get_config_overrides() or {}
@@ -254,7 +254,7 @@ config.keys = {
 	},
 
 	{
-		key = "P",
+		key = "p",
 		mods = "ALT",
 		action = wezterm.action_callback(function(window)
 			local overrides = window:get_config_overrides() or {}
@@ -275,8 +275,8 @@ config.keys = {
 	------------------------------------------------------
 
 	{
-		key = "V",
-		mods = "CTRL|ALT",
+		key = "v",
+		mods = "ALT",
 		action = act.SplitPane({
 			direction = "Right",
 			size = {
@@ -286,8 +286,8 @@ config.keys = {
 	},
 
 	{
-		key = "H",
-		mods = "CTRL|ALT",
+		key = "h",
+		mods = "ALT",
 		action = act.SplitPane({
 			direction = "Down",
 			size = {
@@ -351,7 +351,7 @@ config.keys = {
 	------------------------------------------------------
 
 	{
-		key = "L",
+		key = "l",
 		mods = "ALT",
 		action = act.ShowDebugOverlay,
 	},
@@ -361,32 +361,32 @@ config.keys = {
 	------------------------------------------------------
 
 	{
-		key = "E",
-		mods = "CTRL|SHIFT",
+		key = "e",
+		mods = "ALT|SHIFT",
 		action = wezterm.action_callback(function(_, pane)
 			pane:send_text(exe("fresh") .. "\r")
 		end),
 	},
 
 	{
-		key = "F",
-		mods = "CTRL|SHIFT",
+		key = "f",
+		mods = "ALT|SHIFT",
 		action = wezterm.action_callback(function(_, pane)
 			pane:send_text(exe("fzf") .. "\r")
 		end),
 	},
 
 	{
-		key = "B",
-		mods = "CTRL|SHIFT",
+		key = "b",
+		mods = "ALT|SHIFT",
 		action = wezterm.action_callback(function(_, pane)
 			pane:send_text(exe("btop") .. "\r")
 		end),
 	},
 
 	{
-		key = "D",
-		mods = "CTRL|SHIFT",
+		key = "d",
+		mods = "ALT|SHIFT",
 		action = wezterm.action_callback(function(_, pane)
 			pane:send_text(exe("lazydocker") .. "\r")
 		end),
