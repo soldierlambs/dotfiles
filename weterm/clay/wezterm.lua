@@ -25,6 +25,7 @@ config.font = wezterm.font_with_fallback({
 	"Consolas",
 })
 
+-- config.command_palette_font = wezterm.font 'ComicShannsMono Nerd Font Mono'
 config.font_size = 11
 
 -- ======================================================
@@ -204,21 +205,20 @@ config.keys = {
         action = act.ActivateTabRelative(-1), -- Move to the previous tab
     },
 
-   -- Increase font size with CTRL + +
+ 
     {
         key = "=",
         mods = "CTRL",
         action = act.IncreaseFontSize,
     },
 
-    -- Decrease font size with CTRL + -
+   
     {
         key = "-",
         mods = "CTRL",
         action = act.DecreaseFontSize,
     },
 
-    -- Reset font size with CTRL + 0
 
     {
         key = "0",
@@ -232,12 +232,18 @@ config.keys = {
         action = act.SpawnTab("CurrentPaneDomain"),
     },
 
+  {
+    key = 'p',
+    mods = 'ALT',
+    action = wezterm.action.ActivateCommandPalette,
+  },
+
 	------------------------------------------------------
 	-- Opacity
 	------------------------------------------------------
 
 	{
-		key = "o",
+		key = "[",
 		mods = "ALT",
 		action = wezterm.action_callback(function(window)
 			local overrides = window:get_config_overrides() or {}
@@ -254,7 +260,7 @@ config.keys = {
 	},
 
 	{
-		key = "p",
+		key = "]",
 		mods = "ALT",
 		action = wezterm.action_callback(function(window)
 			local overrides = window:get_config_overrides() or {}
@@ -399,11 +405,7 @@ config.keys = {
 
 if is_windows then
     config.default_prog = {
-        "powershell.exe",
-        "-NoLogo",
-        "-NoExit",
-        "-Command",
-        [[fastfetch --config "$env:USERPROFILE\.config\fastfetch\config.jsonc" --logo-type file-raw --logo "$env:USERPROFILE\.config\fastfetch\logo.txt"]],
+        "C:\\msys64\\usr\\bin\\bash.exe",
     }
 else
     config.default_prog = {
