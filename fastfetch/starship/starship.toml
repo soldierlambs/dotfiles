@@ -1,0 +1,263 @@
+
+"$schema" = 'https://starship.rs/config-schema.json'
+
+add_newline = true
+command_timeout = 1000
+scan_timeout = 10
+
+# ============================================================
+# PROMPT LAYOUT
+# ============================================================
+
+format = """
+[](#FFF2B2)\
+$os\
+[](fg:#FFF2B2 bg:#E8D58B)\
+$directory\
+${custom.vpn}\
+${custom.ip}\
+[](fg:#E8D58B bg:#FFF2B2)\
+${custom.traffic}\
+[](fg:#FFF2B2 bg:#E8D58B)\
+$cmd_duration\
+[](fg:#E8D58B bg:#FFF2B2)\
+$time\
+[](fg:#FFF2B2)\
+\n[╰─](#FFF2B2)$character"""
+
+# ============================================================
+# OPERATING SYSTEM - CREAM
+# ============================================================
+
+[os]
+disabled = false
+style = "bg:#FFF2B2 fg:#62625E"
+format = "[ $symbol ]($style)"
+
+[os.symbols]
+Linux = "󰌽"
+Ubuntu = "󰕈"
+Debian = "󰣚"
+Arch = "󰣇"
+Fedora = "󰣛"
+Windows = "󰍲"
+Macos = "󰀵"
+Unknown = "󰠥"
+
+# ============================================================
+# DIRECTORY - GOLD
+# ============================================================
+
+[directory]
+style = "fg:#62625E bg:#E8D58B"
+format = "[ 󰉋 $path ]($style)"
+truncation_length = 3
+truncation_symbol = "…/"
+truncate_to_repo = false
+read_only = " "
+read_only_style = "fg:#62625E bg:#E8D58B"
+
+[directory.substitutions]
+Documents = "󰈙 "
+Downloads = " "
+Music = " "
+Pictures = " "
+
+# ============================================================
+# TAILSCALE VPN - CREAM
+# Only visible when Tailscale is active
+# ============================================================
+
+[custom.vpn]
+description = "Active Tailscale VPN"
+command = '''
+tailscale status --json 2>/dev/null |
+python3 -c '
+import json
+import sys
+
+try:
+    data = json.load(sys.stdin)
+    active = (
+        data.get("BackendState") == "Running"
+        and data.get("Self", {}).get("Online") is True
+        and bool(data.get("Self", {}).get("TailscaleIPs"))
+    )
+    if active:
+        print("✓ Tailnet")
+except Exception:
+    pass
+'
+'''
+when = "true"
+shell = ["sh"]
+format = "[](fg:#E8D58B bg:#FFF2B2)[ $output ](fg:#62625E bg:#FFF2B2)[](fg:#FFF2B2 bg:#E8D58B)"
+
+# ============================================================
+# LOCAL IPv4 ADDRESS - GOLD
+# ============================================================
+
+[custom.ip]
+description = "Local IPv4 address"
+command = '''
+route=$(ip -4 route get 1.1.1.1 2>/dev/null)
+
+if [ -z "$route" ]; then
+    printf '󰅖 Disconnected'
+    exit 0
+fi
+
+dev=$(printf '%s\n' "$route" |
+awk '{
+    for(i=1;i<=NF;i++) {
+        if($i=="dev") {
+            print $(i+1)
+            exit
+        }
+    }
+}')
+
+ip_addr=$(printf '%s\n' "$route" |
+awk '{
+    for(i=1;i<=NF;i++) {
+        if($i=="src") {
+            print $(i+1)
+            exit
+        }
+    }
+}')
+
+if [ -z "$dev" ] || [ -z "$ip_addr" ]; then
+    printf '󰅖 Disconnected'
+    exit 0
+fi
+
+operstate=$(cat "/sys/class/net/$dev/operstate" 2>/dev/null)
+
+if [ "$operstate" != "up" ]; then
+    printf '󰅖 Disconnected'
+    exit 0
+fi
+
+printf '󰖟 %s' "$ip_addr"
+'''
+when = "true"
+shell = ["sh"]
+format = "[ $output ](fg:#62625E bg:#E8D58B)"
+
+# ============================================================
+# NETWORK SPEED - CREAM
+# ============================================================
+
+[custom.traffic]
+description = "Network download and upload speed"
+command = '''
+dev=$(ip -4 route get 1.1.1.1 2>/dev/null |
+awk '{
+    for(i=1;i<=NF;i++) {
+        if($i=="dev") {
+            print $(i+1)
+            exit
+        }
+    }
+}')
+
+[ -n "$dev" ] || exit 0
+
+DEV="$dev" python3 - <<'PY'
+import os
+import time
+
+dev = os.environ["DEV"]
+base = f"/sys/class/net/{dev}/statistics"
+
+try:
+    with open(f"{base}/rx_bytes") as f:
+        rx = int(f.read())
+
+    with open(f"{base}/tx_bytes") as f:
+        tx = int(f.read())
+
+    now = time.monotonic()
+
+    cache = os.path.join(
+        os.environ.get(
+            "XDG_CACHE_HOME",
+            os.path.expanduser("~/.cache")
+        ),
+        "starship"
+    )
+
+    os.makedirs(cache, exist_ok=True)
+    state = os.path.join(cache, f"network-{dev}.state")
+
+    def rate(value):
+        units = ["B/s", "KB/s", "MB/s", "GB/s"]
+        value = max(0, value)
+        index = 0
+
+        while value >= 1024 and index < 3:
+            value /= 1024
+            index += 1
+
+        return f"{value:.1f} {units[index]}"
+
+    try:
+        with open(state) as f:
+            old_rx, old_tx, old_time = map(
+                float, f.read().split()
+            )
+
+        elapsed = now - old_time
+
+        if elapsed > 0 and rx >= old_rx and tx >= old_tx:
+            down = (rx - old_rx) / elapsed
+            up = (tx - old_tx) / elapsed
+            print(f"↓ {rate(down)}  ↑ {rate(up)}")
+        else:
+            print("↓ --  ↑ --")
+
+    except (OSError, ValueError):
+        print("↓ --  ↑ --")
+
+    temp = state + ".tmp"
+
+    with open(temp, "w") as f:
+        f.write(f"{rx} {tx} {now}\n")
+
+    os.replace(temp, state)
+
+except (OSError, ValueError):
+    pass
+PY
+'''
+when = 'ip -4 route get 1.1.1.1 >/dev/null 2>&1 && command -v python3 >/dev/null 2>&1'
+shell = ["sh"]
+format = "[ $output ](fg:#62625E bg:#FFF2B2)"
+
+# ============================================================
+# COMMAND DURATION - GOLD
+# ============================================================
+
+[cmd_duration]
+min_time = 0
+show_milliseconds = true
+format = "[ 󱎫 $duration ](fg:#62625E bg:#E8D58B)"
+
+# ============================================================
+# CLOCK - CREAM
+# ============================================================
+
+[time]
+disabled = false
+time_format = "%I:%M %p"
+format = "[ 󰥔 $time ](fg:#62625E bg:#FFF2B2)"
+
+# ============================================================
+# INPUT LINE
+# ============================================================
+
+[character]
+success_symbol = "[❯](bold #E8D58B)"
+error_symbol = "[❯](bold #E6A0A0)"
+vimcmd_symbol = "[❮](bold #C9D9A0)"
