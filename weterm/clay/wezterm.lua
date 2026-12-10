@@ -1,8 +1,14 @@
+
 local wezterm = require("wezterm")
 local act = wezterm.action
 local config = wezterm.config_builder()
 
+-- ======================================================
+-- General
+-- ======================================================
+
 config.exit_behavior = "Close"
+config.automatically_reload_config = true
 
 -- ======================================================
 -- Performance
@@ -11,9 +17,19 @@ config.exit_behavior = "Close"
 config.front_end = "OpenGL"
 config.max_fps = 60
 config.animation_fps = 60
+
 config.default_cursor_style = "BlinkingBlock"
 config.cursor_blink_rate = 200
 config.term = "xterm-256color"
+
+-- ======================================================
+-- Shell: Nushell
+-- ======================================================
+
+config.default_prog = {
+	"zsh",
+	"-l",
+}
 
 -- ======================================================
 -- Font
@@ -25,14 +41,13 @@ config.font = wezterm.font_with_fallback({
 	"Consolas",
 })
 
--- config.command_palette_font = wezterm.font 'ComicShannsMono Nerd Font Mono'
 config.font_size = 11
 
 -- ======================================================
 -- Window
 -- ======================================================
 
-config.window_background_opacity = 9.0
+config.window_background_opacity = 0.96
 config.text_background_opacity = 1.0
 
 config.window_padding = {
@@ -50,129 +65,232 @@ config.adjust_window_size_when_changing_font_size = false
 
 config.enable_tab_bar = true
 config.use_fancy_tab_bar = true
-
-config.window_frame = {
-	active_titlebar_bg = "#74665A",
-	inactive_titlebar_bg = "#62564D",
-}
+config.hide_tab_bar_if_only_one_tab = false
+config.tab_max_width = 25
 
 config.window_decorations = "TITLE | RESIZE"
 
 -- ======================================================
--- Colors
+-- Sepia Palette
+-- Matched to Fastfetch
 -- ======================================================
 
-local bg = "#55504B"
-local current = "#645F5A"
-local fg = "#F0E6DC"
-local accent = "#E6D2B4"
-local accent2 = "#D2BEA0"
-local selection = "#8C8278"
-local comment = "#A0968C"
-local gold = "#D4AF37"
+local bg = "#E8D2A8"
+local tab_bg = "#D4BD91"
+
+local foreground = "#70634F"
+local title_fg = "#5B4F3F"
+
+local coffee = "#79583C"
+local walnut = "#695033"
+local bronze = "#967044"
+local espresso = "#302419"
+local caramel = "#A98256"
+local taupe = "#76604A"
+local gold = "#A58B61"
+
+local cream = "#FFF0C9"
+local cream_soft = "#F4E5BE"
+
+local selection = "#C4AD83"
+local border = "#A58B61"
+local muted = "#76684F"
+
+-- ======================================================
+-- Window Frame
+-- Original Borders and Background Preserved
+-- ======================================================
+
+config.window_frame = {
+	active_titlebar_bg = bg,
+	inactive_titlebar_bg = bg,
+
+	active_titlebar_fg = foreground,
+	inactive_titlebar_fg = muted,
+
+	active_titlebar_border_bottom = border,
+	inactive_titlebar_border_bottom = border,
+
+	button_fg = foreground,
+	button_bg = bg,
+
+	button_hover_fg = bg,
+	button_hover_bg = sepia_dim,
+
+	border_left_width = "10px",
+	border_right_width = "10px",
+	border_top_height = "10px",
+	border_bottom_height = "10px",
+
+	border_left_color = border,
+	border_right_color = border,
+	border_top_color = border,
+	border_bottom_color = border,
+
+	font = wezterm.font("ComicShannsMono Nerd Font"),
+	font_size = 10.0,
+}
+
+config.ssh_backend = "Ssh2"
+
+-- ======================================================
+-- Command Palette
+-- ======================================================
+
+config.command_palette_fg_color = foreground
+
+config.command_palette_font =
+wezterm.font("ComicShannsMono Nerd Font Mono")
+
+config.command_palette_font_size = 11
+
+-- ======================================================
+-- Terminal Colours
+-- ======================================================
 
 config.colors = {
-	foreground = fg,
-	background = bg,
+	foreground = foreground,
+		background = bg,
 
-	cursor_bg = accent,
-	cursor_fg = bg,
-	cursor_border = accent,
-	compose_cursor = accent,
+		cursor_bg = espresso,
+		cursor_fg = cream,
+		cursor_border = espresso,
+		compose_cursor = espresso,
 
-	selection_fg = fg,
-	selection_bg = selection,
+		selection_fg = espresso,
+		selection_bg = selection,
 
-	scrollbar_thumb = comment,
-	split = comment,
+		scrollbar_thumb = gold,
+		split = "#B9A47E",
 
-	ansi = {
-		bg,
-		"#BE8282",
-		"#C8B496",
-		accent,
-		accent2,
-		"#D6C0A8",
-		"#DDD0C3",
-		fg,
-	},
+		-- ==================================================
+		-- Normal ANSI Colours
+		-- ==================================================
 
-	brights = {
-		current,
-		"#D89A9A",
-		"#DDD0B6",
-		"#F2DEC0",
-		"#E0CCB0",
-		"#E0CCB0",
-		"#F4ECE4",
-		"#FFFFFF",
-	},
+		ansi = {
+			espresso,   -- Black
+			coffee,     -- Red
+			walnut,     -- Green
+			bronze,     -- Yellow
+			"#493523",  -- Blue
+			"#896444",  -- Magenta
+			"#A98256",  -- Cyan
+			"#D4BD91",  -- White
+		},
 
-	indexed = {
-		[136] = gold,
-	},
+		-- ==================================================
+		-- Bright ANSI Colours
+		-- ==================================================
 
-	copy_mode_active_highlight_bg = {
-		Color = selection,
-	},
+		brights = {
+			taupe,       -- Bright Black
+			"#A47754",   -- Bright Red
+			"#92734E",   -- Bright Green
+			"#B58D54",   -- Bright Yellow
+			"#806044",   -- Bright Blue
+			"#B18A60",   -- Bright Magenta
+			"#C6A477",   -- Bright Cyan
+			cream,       -- Bright White
+		},
 
-	copy_mode_active_highlight_fg = {
-		Color = fg,
-	},
+		indexed = {
+			[136] = gold,
+		},
 
-	copy_mode_inactive_highlight_bg = {
-		Color = current,
-	},
+		-- ==================================================
+		-- Copy Mode
+		-- ==================================================
 
-	copy_mode_inactive_highlight_fg = {
-		Color = fg,
-	},
+		copy_mode_active_highlight_bg = {
+			Color = "#B69A6B",
+		},
 
-	quick_select_label_bg = {
-		Color = accent,
-	},
+		copy_mode_active_highlight_fg = {
+			Color = espresso,
+		},
 
-	quick_select_label_fg = {
-		Color = bg,
-	},
+		copy_mode_inactive_highlight_bg = {
+			Color = tab_bg,
+		},
 
-	quick_select_match_bg = {
-		Color = selection,
-	},
+		copy_mode_inactive_highlight_fg = {
+			Color = foreground,
+		},
 
-	quick_select_match_fg = {
-		Color = fg,
-	},
+		-- ==================================================
+		-- Quick Select
+		-- ==================================================
+
+		quick_select_label_bg = {
+			Color = "#806947",
+		},
+
+		quick_select_label_fg = {
+			Color = cream,
+		},
+
+		quick_select_match_bg = {
+			Color = tab_bg,
+		},
+
+		quick_select_match_fg = {
+			Color = espresso,
+		},
+
+		-- ==================================================
+		-- Original Fancy Tab Bar
+		-- UNCHANGED
+		-- ==================================================
+
+		tab_bar = {
+			background = bg,
+			inactive_tab_edge = "#B9A47E",
+
+			active_tab = {
+				bg_color = "#A58B61",
+				fg_color = "#FFF0C9",
+				intensity = "Bold",
+			},
+
+			inactive_tab = {
+				bg_color = tab_bg,
+				fg_color = "#493D2B",
+				intensity = "Bold",
+			},
+
+			inactive_tab_hover = {
+				bg_color = cream_soft,
+				fg_color = "#30291F",
+				intensity = "Bold",
+			},
+
+			new_tab = {
+				bg_color = tab_bg,
+				fg_color = "#493D2B",
+			},
+
+			new_tab_hover = {
+				bg_color = "#A58B61",
+				fg_color = cream,
+			},
+		},
 }
 
 -- ======================================================
--- Cross Platform Helpers
--- ======================================================
-
-local is_windows = wezterm.target_triple:find("windows") ~= nil
-
-local function exe(name)
-	if is_windows then
-		return name .. ".exe"
-	end
-	return name
-end
-
--- ======================================================
--- Events
+-- Window Decoration Toggle
 -- ======================================================
 
 wezterm.on("toggle-window-decoration", function(window)
-	local overrides = window:get_config_overrides() or {}
+local overrides = window:get_config_overrides() or {}
 
-	if overrides.window_decorations == "RESIZE" then
-		overrides.window_decorations = "TITLE | RESIZE"
+if overrides.window_decorations == "RESIZE" then
+	overrides.window_decorations = "TITLE | RESIZE"
 	else
 		overrides.window_decorations = "RESIZE"
-	end
+		end
 
-	window:set_config_overrides(overrides)
-end)
+		window:set_config_overrides(overrides)
+		end)
 
 -- ======================================================
 -- Keybinds
@@ -182,80 +300,76 @@ config.disable_default_key_bindings = true
 
 config.keys = {
 
-	------------------------------------------------------
-	-- Window
-	------------------------------------------------------
+	-- Window Decoration
 
 	{
 		key = "t",
-		mods = "ALT",
+		mods = "ALT|SHIFT",
 		action = act.EmitEvent("toggle-window-decoration"),
 	},
 
-    {
-        key = "PageUp",
-        mods = "ALT",
-        action = act.ActivateTabRelative(1),  -- Move to the next tab
-    },
+	-- Tabs
 
+	{
+		key = "PageUp",
+		mods = "ALT",
+		action = act.ActivateTabRelative(1),
+	},
 
-    {
-        key = "PageDown",
-        mods = "ALT",
-        action = act.ActivateTabRelative(-1), -- Move to the previous tab
-    },
+	{
+		key = "PageDown",
+		mods = "ALT",
+		action = act.ActivateTabRelative(-1),
+	},
 
- 
-    {
-        key = "=",
-        mods = "CTRL",
-        action = act.IncreaseFontSize,
-    },
+	{
+		key = "n",
+		mods = "ALT|SHIFT",
+		action = act.SpawnTab("CurrentPaneDomain"),
+	},
 
-   
-    {
-        key = "-",
-        mods = "CTRL",
-        action = act.DecreaseFontSize,
-    },
+	{
+		key = "p",
+		mods = "ALT",
+		action = act.ActivateCommandPalette,
+	},
 
+	-- Font
 
-    {
-        key = "0",
-        mods = "CTRL",
-        action = act.ResetFontSize,
-    },
+	{
+		key = "=",
+		mods = "CTRL",
+		action = act.IncreaseFontSize,
+	},
 
-    {
-        key = "n",
-        mods = "ALT",
-        action = act.SpawnTab("CurrentPaneDomain"),
-    },
+	{
+		key = "-",
+		mods = "CTRL",
+		action = act.DecreaseFontSize,
+	},
 
-  {
-    key = 'p',
-    mods = 'ALT',
-    action = wezterm.action.ActivateCommandPalette,
-  },
+	{
+		key = "0",
+		mods = "CTRL",
+		action = act.ResetFontSize,
+	},
 
-	------------------------------------------------------
 	-- Opacity
-	------------------------------------------------------
 
 	{
 		key = "[",
 		mods = "ALT",
 		action = wezterm.action_callback(function(window)
-			local overrides = window:get_config_overrides() or {}
+		local overrides = window:get_config_overrides() or {}
 
-			local opacity =
-				overrides.window_background_opacity
-				or config.window_background_opacity
+		local opacity =
+		overrides.window_background_opacity
+		or config.window_background_opacity
 
-			opacity = math.max(opacity - 0.05, 0.35)
+		overrides.window_background_opacity =
+		math.max(opacity - 0.05, 0.35)
 
-			overrides.window_background_opacity = opacity
-			window:set_config_overrides(overrides)
+		window:set_config_overrides(overrides)
 		end),
 	},
 
@@ -263,48 +377,40 @@ config.keys = {
 		key = "]",
 		mods = "ALT",
 		action = wezterm.action_callback(function(window)
-			local overrides = window:get_config_overrides() or {}
+		local overrides = window:get_config_overrides() or {}
 
-			local opacity =
-				overrides.window_background_opacity
-				or config.window_background_opacity
+		local opacity =
+		overrides.window_background_opacity
+		or config.window_background_opacity
 
-			opacity = math.min(opacity + 0.05, 1.0)
+		overrides.window_background_opacity =
+		math.min(opacity + 0.05, 1.0)
 
-			overrides.window_background_opacity = opacity
-			window:set_config_overrides(overrides)
+		window:set_config_overrides(overrides)
 		end),
 	},
 
-	------------------------------------------------------
 	-- Splits
-	------------------------------------------------------
 
 	{
 		key = "v",
-		mods = "ALT",
+		mods = "ALT|SHIFT",
 		action = act.SplitPane({
 			direction = "Right",
-			size = {
-				Percent = 50,
-			},
+			size = { Percent = 50 },
 		}),
 	},
 
 	{
 		key = "h",
-		mods = "ALT",
+		mods = "ALT|SHIFT",
 		action = act.SplitPane({
 			direction = "Down",
-			size = {
-				Percent = 50,
-			},
+			size = { Percent = 50 },
 		}),
 	},
 
-	------------------------------------------------------
 	-- Resize Panes
-	------------------------------------------------------
 
 	{
 		key = "LeftArrow",
@@ -330,9 +436,7 @@ config.keys = {
 		action = act.AdjustPaneSize({ "Right", 5 }),
 	},
 
-	------------------------------------------------------
-	-- Pane Switch
-	------------------------------------------------------
+	-- Pane Navigation
 
 	{
 		key = "\\",
@@ -340,9 +444,7 @@ config.keys = {
 		action = act.PaneSelect,
 	},
 
-	------------------------------------------------------
 	-- Close Pane
-	------------------------------------------------------
 
 	{
 		key = "Backspace",
@@ -352,9 +454,33 @@ config.keys = {
 		}),
 	},
 
-	------------------------------------------------------
+	-- Pane Navigation
+
+	{
+		key = "LeftArrow",
+		mods = "SHIFT",
+		action = act.ActivatePaneDirection("Left"),
+	},
+
+	{
+		key = "RightArrow",
+		mods = "SHIFT",
+		action = act.ActivatePaneDirection("Right"),
+	},
+
+	{
+		key = "UpArrow",
+		mods = "SHIFT",
+		action = act.ActivatePaneDirection("Up"),
+	},
+
+	{
+		key = "DownArrow",
+		mods = "SHIFT",
+		action = act.ActivatePaneDirection("Down"),
+	},
+
 	-- Debug
-	------------------------------------------------------
 
 	{
 		key = "l",
@@ -362,57 +488,8 @@ config.keys = {
 		action = act.ShowDebugOverlay,
 	},
 
-	------------------------------------------------------
-	-- Workflow Macros
-	------------------------------------------------------
 
-	{
-		key = "e",
-		mods = "ALT|SHIFT",
-		action = wezterm.action_callback(function(_, pane)
-			pane:send_text(exe("fresh") .. "\r")
-		end),
-	},
-
-	{
-		key = "f",
-		mods = "ALT|SHIFT",
-		action = wezterm.action_callback(function(_, pane)
-			pane:send_text(exe("fzf") .. "\r")
-		end),
-	},
-
-	{
-		key = "b",
-		mods = "ALT|SHIFT",
-		action = wezterm.action_callback(function(_, pane)
-			pane:send_text(exe("btop") .. "\r")
-		end),
-	},
-
-	{
-		key = "d",
-		mods = "ALT|SHIFT",
-		action = wezterm.action_callback(function(_, pane)
-			pane:send_text(exe("lazydocker") .. "\r")
-		end),
-	},
 }
 
--- ======================================================
--- Shell
--- ======================================================
-
-if is_windows then
-    config.default_prog = {
-        "C:\\msys64\\usr\\bin\\bash.exe",
-    }
-else
-    config.default_prog = {
-        "fish",
-        "-C",
-        "fastfetch; exec fish",
-    }
-end
-
 return config
+
